@@ -320,6 +320,16 @@ body {
 .tip li { margin-bottom: 0.28em; }
 .tip b { color: #fdfaf2; font-weight: 600; }
 
+.tip-credit {
+  margin-top: 0.6em;
+  padding-top: 0.5em;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.86em;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: rgba(232, 228, 218, 0.45);
+}
+
 .tip-close {
   -webkit-appearance: none;
   appearance: none;
