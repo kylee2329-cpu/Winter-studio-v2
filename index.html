@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="겨울 스튜디오">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0b0a09">
+<title>겨울 스튜디오 · 디지털 액자</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="stage">
+  <img id="bg" src="assets/office.jpg" alt="">
+  <img id="plate" alt="">
+  <canvas id="trees"></canvas>
+  <canvas id="vine"></canvas>
+  <canvas id="weather"></canvas>
+  <canvas id="front"></canvas>
+  <canvas id="fire"></canvas>
+  <canvas id="fx"></canvas>
+
+  <!-- 시계 · 날짜 · 광교 날씨 -->
+  <div id="info" class="info">
+    <div class="info-time" id="clock">--:--</div>
+    <div class="info-row">
+      <span class="info-date" id="dateline">불러오는 중</span>
+    </div>
+    <div class="info-row info-wx">
+      <span class="wx-ico" id="wxIcon">·</span>
+      <span class="wx-temp" id="wxTemp">--°</span>
+      <span class="wx-desc" id="wxDesc">광교</span>
+    </div>
+    <div class="info-row info-sub" id="wxSub">날씨 확인 중…</div>
+  </div>
+
+  <!-- 하단 HUD -->
+  <div id="hud" class="hud">
+    <button class="hbtn" id="btnPlay" type="button" title="장면 일시정지">❙❙</button>
+    <button class="hbtn" id="btnMusic" type="button" title="음악 켜기">♪</button>
+    <div class="vol">
+      <span class="vol-ico">🔈</span>
+      <input id="vol" type="range" min="0" max="100" value="55" step="1">
+    </div>
+    <div class="seg" id="segWeather">
+      <button class="sbtn on" data-w="auto" type="button">자동순환</button>
+      <button class="sbtn" data-w="rain" type="button">비</button>
+      <button class="sbtn" data-w="snow" type="button">눈</button>
+      <button class="sbtn" data-w="wind" type="button">강풍</button>
+    </div>
+    <div class="seg" id="segFit">
+      <button class="sbtn on" data-f="cover" type="button">채우기</button>
+      <button class="sbtn" data-f="contain" type="button">전체</button>
+    </div>
+    <button class="hbtn" id="btnTip" type="button" title="아이패드 상시 표시 팁">ⓘ</button>
+  </div>
+
+  <!-- 아침/저녁 인사 토스트 자리 -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 아이패드 상시 표시 팁 -->
+  <div id="tip" class="tip">
+    <div class="tip-h">아이패드 상시 액자로 쓰기</div>
+    <ol>
+      <li><b>설정 &gt; 디스플레이 및 밝기 &gt; 자동 잠금 &gt; 안 함</b></li>
+      <li>같은 화면에서 <b>밝기</b>를 40% 안팎으로 낮춰 두면 화면에 무리가 없습니다.</li>
+      <li>Safari에서 이 페이지를 연 뒤 <b>홈 화면에 추가</b>하면 전체 화면 액자가 됩니다.</li>
+      <li>iOS 12는 화면 꺼짐 방지(Wake Lock)를 지원하지 않아 자동 잠금을 꺼 두는 방식이 가장 확실합니다.</li>
+    </ol>
+    <button class="tip-close" id="tipClose" type="button">닫기</button>
+  </div>
+
+  <!-- 첫 터치 음악 안내 -->
+  <div id="unlock" class="unlock">
+    <button id="unlockBtn" type="button"><span class="u-ico">🔊</span> 음악 켜기</button>
+    <span class="u-sub">한 번만 눌러 주세요 · iOS는 첫 터치가 필요합니다</span>
+  </div>
+</div>
+
+<script src="js/scene.js"></script>
+<script src="assets/audio/tracks.js"></script>
+<script src="js/music.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
