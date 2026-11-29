@@ -10,6 +10,10 @@
 <meta name="theme-color" content="#0b0a09">
 <title>겨울 스튜디오 · 디지털 액자</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
 </head>
 <body>
 
@@ -55,6 +59,8 @@
       <button class="sbtn on" data-f="cover" type="button">채우기</button>
       <button class="sbtn" data-f="contain" type="button">전체</button>
     </div>
+    <button class="hbtn" id="btnFull" type="button" title="브라우저 전체 화면 (안드로이드)">⛶ 꽉찬화면</button>
+    <button class="hbtn" id="btnInstall" type="button" title="홈 화면에 앱으로 설치 · 전체 화면 실행" style="display:none;">⤓ 설치</button>
     <button class="hbtn" id="btnTip" type="button" title="아이패드 상시 표시 팁">ⓘ</button>
   </div>
 

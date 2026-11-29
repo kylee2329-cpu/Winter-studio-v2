@@ -23,7 +23,8 @@
 
   var elStage, elInfo, elClock, elDate, elWxIcon, elWxTemp, elWxDesc, elWxSub;
   var elHud, elToast, elTip, elUnlock, elVol;
-  var elBtnPlay, elBtnMusic, elBtnTip;
+  var elBtnPlay, elBtnMusic, elBtnTip, elBtnFull, elBtnInstall;
+  var deferredPrompt = null;
   var hudTimer = 0, tipOpen = false, toastTimer = 0;
   var fit = 'cover';
   var clockTimer = 0, wxTimer = 0, wxRetry = 0;
@@ -36,6 +37,57 @@
   }
   function load(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  /* ------------------------------------------------------------ 전체 화면(안드로이드) */
+  function fsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+           document.mozFullScreenElement || document.msFullscreenElement || null;
+  }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!(el.requestFullscreen || el.webkitRequestFullscreen ||
+              el.mozRequestFullScreen || el.msRequestFullscreen);
+  }
+  function fsAdvise(msg) {
+    /* 조용히 실패하지 않고 사용자에게 보이는 안내를 띄운다 */
+    toast(msg, 5200);
+  }
+  function enterFullscreen() {
+    var el = document.documentElement;
+    var fn = el.requestFullscreen || el.webkitRequestFullscreen ||
+             el.mozRequestFullScreen || el.msRequestFullscreen;
+    if (!fn) {
+      fsAdvise('이 브라우저는 전체 화면을 지원하지 않아요 · 홈 화면에 설치하면 전체 화면으로 열립니다');
+      return;
+    }
+    var p = null;
+    try { p = fn.call(el); }
+    catch (e) {
+      fsAdvise('전체 화면을 열 수 없어요 · 화면을 한 번 더 눌러 주세요');
+      return;
+    }
+    /* 최신 브라우저는 Promise 반환 · 거부되면(백그라운드 탭·권한 차단 등) 안내 */
+    if (p && typeof p.then === 'function') {
+      p.then(null, function () {
+        fsAdvise('전체 화면이 차단됐어요 · 창을 한 번 눌러 활성화한 뒤 다시 시도하거나, 홈 화면에 설치해 주세요');
+      });
+    }
+  }
+  function exitFullscreen() {
+    var fn = document.exitFullscreen || document.webkitExitFullscreen ||
+             document.mozCancelFullScreen || document.msExitFullscreen;
+    if (!fn) { return; }
+    var p = null;
+    try { p = fn.call(document); } catch (e) { return; }
+    if (p && typeof p.then === 'function') { p.then(null, function () { }); }
+  }
+  function toggleFullscreen() {
+    if (fsElement()) { exitFullscreen(); } else { enterFullscreen(); }
+  }
+  function syncFullBtn() {
+    if (!elBtnFull) { return; }
+    elBtnFull.className = fsElement() ? 'hbtn on' : 'hbtn';
   }
 
   /* ------------------------------------------------------------ 화면 맞춤 */
@@ -260,6 +312,8 @@
     elBtnPlay = document.getElementById('btnPlay');
     elBtnMusic = document.getElementById('btnMusic');
     elBtnTip = document.getElementById('btnTip');
+    elBtnFull = document.getElementById('btnFull');
+    elBtnInstall = document.getElementById('btnInstall');
 
     /* 저장된 설정 */
     /* 그림이 16:9 라서 4:3(아이패드)·16:10(안드로이드)에서 '채우기'는 양옆(벽난로·램프)을 자른다.
@@ -407,6 +461,49 @@
       bumpHud();
     }, false);
 
+    /* 전체 화면 토글(안드로이드 크롬 등) · iOS Safari는 Fullscreen API 미지원 → 버튼 숨김 */
+    if (elBtnFull) {
+      if (!fsSupported()) {
+        elBtnFull.style.display = 'none';
+      } else {
+        elBtnFull.addEventListener('click', function () {
+          toggleFullscreen();
+          bumpHud();
+        }, false);
+      }
+    }
+    document.addEventListener('fullscreenchange', syncFullBtn, false);
+    document.addEventListener('webkitfullscreenchange', syncFullBtn, false);
+    document.addEventListener('mozfullscreenchange', syncFullBtn, false);
+    document.addEventListener('MSFullscreenChange', syncFullBtn, false);
+    syncFullBtn();
+
+    /* PWA 설치(전체 화면 앱) · 설치 가능할 때만 버튼 노출 */
+    if (elBtnInstall) {
+      elBtnInstall.addEventListener('click', function () {
+        if (!deferredPrompt) { return; }
+        var dp = deferredPrompt;
+        deferredPrompt = null;
+        elBtnInstall.style.display = 'none';
+        try { dp.prompt(); } catch (e) { }
+        if (dp.userChoice && dp.userChoice.then) {
+          dp.userChoice.then(function (r) {
+            if (r && r.outcome === 'accepted') { toast('홈 화면에 설치했습니다', 4200); }
+          });
+        }
+        bumpHud();
+      }, false);
+    }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (elBtnInstall) { elBtnInstall.style.display = ''; showHud(); }
+    }, false);
+    window.addEventListener('appinstalled', function () {
+      deferredPrompt = null;
+      if (elBtnInstall) { elBtnInstall.style.display = 'none'; }
+    }, false);
+
     document.getElementById('unlockBtn').addEventListener('click', function () {
       unlockMusic(true);
     }, false);
@@ -442,6 +539,11 @@
         fetchWeather();
       }
     }, false);
+
+    /* 서비스 워커 등록(오프라인 캐시 · PWA 설치 지원) */
+    if ('serviceWorker' in navigator) {
+      try { navigator.serviceWorker.register('sw.js'); } catch (e) { }
+    }
   }
 
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
